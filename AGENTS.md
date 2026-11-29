@@ -8,8 +8,8 @@
 
 ## 1. Current Phase Lock
 
-* **Active Stage:** Stage 0 + Stage 1 (Product Discovery, Naming Glossary & Complete PRD — Docs-Only)
-* **Allowed Actions Now:** Create and refine Markdown documentation inside `docs/` and `README.md`.
+* **Active Stage:** Stage 2 (System Architecture, Database ERD, Tenancy, Security & API Blueprint — Docs-Only)
+* **Allowed Actions Now:** Create and refine Markdown documentation inside `docs/` (including `docs/adr/`) and `README.md`.
 * **Strictly Forbidden Until Stage 4 Approval:** Creating Laravel application code, PHP classes, migrations, Composer installs, or deployment scripts.
 
 ---
