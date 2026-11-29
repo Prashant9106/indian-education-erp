@@ -2,8 +2,8 @@
 
 **Commercial-Grade, Audit-Ready, Tamper-Evident SaaS & Standalone ERP for Indian Schools and Colleges**
 
-* **Active Milestone:** Stage 2 — System Architecture, Database ERD, Tenancy, Security & API Blueprint *(Docs-Only; Stage 0 + Stage 1 approved; pending Stage 2 review before Stage 3 UI/UX Design System)*
-* **Active Roadmap Baseline:** [`docs/14-development-roadmap-v1.2.md`](./docs/14-development-roadmap-v1.2.md) *(Progress: `2 / 19`; Historical v1.1 preserved read-only)*
+* **Active Milestone:** Stage 3 — UI/UX Design System, Testing Strategy & Deployment Baseline *(Docs-Only; Stages 0–2 approved; pending Stage 3 review before Stage 4 Foundation)*
+* **Active Roadmap Baseline:** [`docs/14-development-roadmap-v1.2.md`](./docs/14-development-roadmap-v1.2.md) *(Progress: `3 / 19`; Historical v1.1 preserved read-only)*
 * **Engineering Governance:** [`AGENTS.md`](./AGENTS.md)
 
 ---
@@ -27,13 +27,14 @@
 | **Parent / Student / Mobile PWA** | Custom Livewire v4 · Tailwind CSS v4.1+ · Alpine.js |
 | **Multi-Tenancy** | `stancl/tenancy` v3.x (`CentralControlDB` + Database-per-Institution `TenantDB`, multi-campus via `campus_id`) |
 | **Queues & Batching** | Redis + `Bus::batch` (`queue:work` on Windows local dev; `Laravel Horizon` + `Supervisor` on Linux VPS) |
+| **PDF Rendering** | Headless Chromium / Browsershot with bundled `Noto Sans Devanagari` UTF-8 fonts |
 | **Storage & Quality Gates** | S3-compatible object storage (`tenants/{tenant_id}/...`) · PestPHP · Larastan (Level 6+) · Laravel Pint |
 
 ---
 
 ## 3. Non-Negotiable Architecture & Compliance Pillars
 
-- **Strict Tenancy Separation:** `CentralConnection` vs. `TenantConnection` with zero `tenant_id` columns inside `TenantDB`, identical code paths across `TENANCY_MODE=saas|standalone`, and Resumable Tenant-wise Migration Runner respecting MySQL 8.4 DDL implicit commits.
+- **Strict Tenancy Separation:** `CentralConnection` vs. `TenantConnection` with zero `tenant_id` columns inside `TenantDB`, identical code paths across `TENANCY_MODE=saas|standalone`, and Resumable Tenant-wise Migration Runner (`erp:tenants:migrate`) respecting MySQL 8.4 DDL implicit commits.
 - **Financial Immutability:** Append-only double-entry `LedgerEntry` storing all currency strictly as **`BIGINT` (paisa)**, zero `UPDATE`/`DELETE` on posted receipts, Maker-Checker reversals, webhook idempotency, and Financial `PeriodLock`.
 - **Privacy by Design:** Zero raw 12-digit Aadhaar storage (APAAR ID / UDISE PEN + HMAC-SHA256 blind indexes), optional/purpose-based/access-restricted demographics (`social_category`, `bpl_status`, `blood_group`), PII-scrubbed logs, and DPDP Act 2023 / Rules 2025 role separation (`Institution` = Data Fiduciary; `ERP Provider` = Data Processor).
 - **Tamper-Evident Auditability:** SHA-256 hash-chained `AuditLog` covering Maker-Checker approvals, financial reversals, post-lock marks edits, and "View Full" PII reveals (`PiiRevealEvent`), backed by immutable S3/R2 snapshot exports.
@@ -63,6 +64,13 @@
 | [`docs/09-security-architecture.md`](./docs/09-security-architecture.md) | Dual-guard auth, AES-256 + HMAC-SHA256 blind indexes, PII-scrubbed logs, hash-chain audit & DPDP controls | Stage 2 |
 | [`docs/10-api-documentation.md`](./docs/10-api-documentation.md) | REST `/api/v1` contracts, `/api/health`, Offline Attendance Sync, PWA feeds & Payment/Messaging webhooks | Stage 2 |
 
+### Stage 3 UI/UX, Quality Gates & Deployment Blueprint
+| Document | Purpose | Stage |
+| :--- | :--- | :---: |
+| [`docs/11-ui-ux-guidelines.md`](./docs/11-ui-ux-guidelines.md) | FilamentPHP v5 multi-panel layout, Custom PWA flows, PII masking, Hindi/PDF design & screen inventory | Stage 3 |
+| [`docs/12-testing-strategy.md`](./docs/12-testing-strategy.md) | PestPHP/Larastan/Pint gates, CI pipeline, 4-surface tenant isolation, red-team suite, load SLAs & `TenantDemoSeeder` | Stage 3 |
+| [`docs/13-deployment-guide.md`](./docs/13-deployment-guide.md) | Windows 11 local setup, Linux KVM VPS architecture, DB privilege separation, Chromium PDFs & DR drills | Stage 3 |
+
 ### Architecture Decision Records (ADRs)
 | ADR | Binding Architectural Decision | Status |
 | :--- | :--- | :---: |
@@ -74,12 +82,12 @@
 ### Roadmaps
 | Document | Purpose | Status |
 | :--- | :--- | :---: |
-| [`docs/14-development-roadmap-v1.2.md`](./docs/14-development-roadmap-v1.2.md) | Active locked 19-stage development roadmap (`2 / 19` complete) | Active Baseline |
+| [`docs/14-development-roadmap-v1.2.md`](./docs/14-development-roadmap-v1.2.md) | Active locked 19-stage development roadmap (`3 / 19` complete) | Active Baseline |
 | [`docs/14-development-roadmap-v1.1.md`](./docs/14-development-roadmap-v1.1.md) | Superseded historical roadmap baseline (read-only) | Archive |
 
 ---
 
 ## 5. Current Project Status
 
-* **Phase Lock:** **Docs-Only (Stage 2 — Architecture & Database Gate)**. Application code, Laravel installation, migrations, and deployment scripts remain strictly locked until Stage 4 approval.
-* **Next Milestone:** Review and approve Stage 2 architecture deliverables (`06-*` through `10-*` and `docs/adr/001`–`004`), then proceed to **Stage 3 — UI/UX & Design System (`docs/11-ui-ux-guidelines.md`)**.
+* **Phase Lock:** **Docs-Only (Stage 3 — Final Pre-Coding Blueprint Gate)**. Application code, Laravel installation, migrations, and deployment scripts remain strictly locked until Stage 4 approval.
+* **Next Milestone:** Review and approve Stage 3 deliverables (`docs/11-*`, `docs/12-*`, `docs/13-*`), then proceed to **Stage 4 — Project Foundation & Development Environment**.
